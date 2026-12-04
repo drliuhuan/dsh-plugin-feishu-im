@@ -37,9 +37,9 @@ import { createAnswerers } from './lib/answers.js'
 import { createGateway } from './lib/gateway.js'
 import { createCaptureStore } from './lib/captures.js'
 import { createInbound } from './lib/inbound.js'
-import { createSessions } from './lib/sessions.js'
+import { createSessions, validateSessionCwd } from './lib/sessions.js'
 import { createLabels } from './lib/labels.js'
-import { createPermissions, PERMISSION_MODES } from './lib/permissions.js'
+import { createPermissions, PERMISSION_MODES, isPermissionKey } from './lib/permissions.js'
 import { createRestart } from './lib/restart.js'
 import * as service from './lib/service.js'
 import { createNotifier } from './lib/notify.js'
@@ -353,11 +353,11 @@ export function apply(ctx) {
       if (body.allowCommands !== undefined) next.allowCommands = body.allowCommands !== false
       if (body.answerMode !== undefined) next.answerMode = body.answerMode === 'both' ? 'both' : 'feishu'
       if (body.sessionCwd !== undefined) {
-        const cwd = asString(body.sessionCwd)
-        if (!cwd) throw new Error('工作文件夹不能为空')
-        const expanded = cwd.startsWith('~') ? cwd : (cwd.startsWith('/') ? cwd : '')
-        if (!expanded) throw new Error('工作文件夹需要是绝对路径，或以 ~/ 开头')
-        next.sessionCwd = cwd
+        next.sessionCwd = validateSessionCwd(body.sessionCwd)
+      }
+      if (body.defaultPermission !== undefined) {
+        if (!isPermissionKey(body.defaultPermission)) throw new Error('未知的权限模式')
+        next.defaultPermission = body.defaultPermission
       }
       if (body.workspaceTitle !== undefined) {
         const title = asString(body.workspaceTitle)

@@ -1,6 +1,7 @@
 // The service module only writes a user unit and talks to `systemctl --user`;
 // this test pins the generated text and the quoting without touching systemd.
 import assert from 'node:assert/strict'
+import { join } from 'node:path'
 
 const { renderUnit, renderPlist, execStartLine, platformInfo, UNIT_PATH, LAUNCHD_PATH } = await import('../lib/service.js')
 
@@ -16,7 +17,7 @@ assert.match(unit, /^ExecStart=\/usr\/bin\/node \/home\/me\/\.local\/bin\/dsh we
   'ExecStart replays the running command line')
 assert.match(unit, /^Restart=always$/m, 'Restart=always is what makes the unit self-healing')
 assert.match(unit, /^WantedBy=default\.target$/m, 'user units install into default.target, not multi-user.target')
-assert.equal(UNIT_PATH.endsWith('/.config/systemd/user/dsh.service'), true)
+assert.equal(UNIT_PATH.endsWith(join('.config', 'systemd', 'user', 'dsh.service')), true)
 
 // Arguments with spaces must stay one argument for systemd.
 assert.equal(
@@ -40,6 +41,6 @@ const plist = renderPlist({ argv: ['/usr/local/bin/node', '/usr/local/bin/dsh', 
 assert.match(plist, /<string>com\.dsh\.web<\/string>/, 'label is stable: it is how the agent is booted out')
 assert.match(plist, /<key>KeepAlive<\/key>\s*<true\/>/, 'KeepAlive restarts the agent')
 assert.match(plist, /<string>\/Users\/me<\/string>/, 'WorkingDirectory is the host cwd')
-assert.equal(LAUNCHD_PATH.endsWith('/Library/LaunchAgents/com.dsh.web.plist'), true)
+assert.equal(LAUNCHD_PATH.endsWith(join('Library', 'LaunchAgents', 'com.dsh.web.plist')), true)
 
 console.log('service smoke: all cases passed')

@@ -525,7 +525,7 @@
             '在飞书里发起的对话会新建在下面这个文件夹，并在工作区列表里归到同一个名字下。'),
           h(Field, {
             label: '工作文件夹',
-            hint: '绝对路径或以 ~/ 开头；不存在会自动创建。默认 ~/dsh-plugin-feishu-im。',
+            hint: '绝对路径（Windows 如 C:\\work\\x）或以 ~/ 开头；不存在会自动创建。默认 ~/dsh-plugin-feishu-im。',
           },
             h('input', {
               className: 'fsim-input',

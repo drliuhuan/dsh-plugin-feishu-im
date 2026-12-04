@@ -3,8 +3,8 @@
 // Run: DSH_HOME=$(mktemp -d) node scripts/sessions-smoke.mjs
 import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { tmpdir, homedir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 // These cases write fixture state. Point DSH_HOME at a throwaway directory even
 // when the caller forgot to, so a smoke test can never overwrite the operator's
@@ -125,7 +125,7 @@ await sessions.ensureWorkspace('/home/me/feishu', '飞书IM')
 assert.deepEqual(first.sessionIds, ['session-feishuold'], 'adoption is idempotent')
 
 // Home expansion for the configured folder.
-assert.equal(sessions.expandHome('~/dsh-plugin-feishu-im').endsWith('/dsh-plugin-feishu-im'), true)
+assert.equal(sessions.expandHome('~/dsh-plugin-feishu-im'), resolve(process.env.HOME || process.env.USERPROFILE || homedir(), 'dsh-plugin-feishu-im'))
 assert.equal(sessions.expandHome('/abs/path'), '/abs/path')
 
 console.log('sessions smoke: all cases passed')
