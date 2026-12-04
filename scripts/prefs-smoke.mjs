@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir, homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { expandHome, isWorkspacePath, validateSessionCwd } from '../lib/sessions.js'
 
-process.env.DSH_HOME = mkdtempSync(join(tmpdir(), 'fsim-prefs-'))
+const testHome = mkdtempSync(join(tmpdir(), 'fsim-prefs-'))
+process.env.DSH_HOME = testHome
 const oldHome = process.env.HOME
 const oldProfile = process.env.USERPROFILE
 try {
@@ -56,16 +58,27 @@ try {
     assert.equal((await response.json()).state.defaultPermission, mode)
     assert.equal((await readState()).defaultPermission, mode)
   }
-  for (const mode of ['invalid', '__proto__', null, 123]) {
+  for (const mode of ['invalid', '__proto__', 'constructor', 'toString', null, 123]) {
     assert.equal((await prefs({ defaultPermission: mode })).status, 400)
     assert.equal((await readState()).defaultPermission, 'full')
   }
-  assert.equal((await prefs({ sessionCwd: 'relative' })).status, 400)
+  // Also retain PR #3's regression: unrelated saves must preserve the choice.
+  assert.equal((await prefs({ notify: { turnEnd: false } })).status, 200)
+  assert.equal((await readState()).notify.turnEnd, false)
+  assert.equal((await readState()).defaultPermission, 'full')
+  for (const path of ['', 'relative', '~foo', 'C:work']) {
+    assert.equal((await prefs({ sessionCwd: path })).status, 400)
+  }
   if (process.platform === 'win32') {
     assert.equal((await prefs({ sessionCwd: 'C:\\work\\x' })).status, 200)
-    assert.equal((await prefs({ sessionCwd: '/Documents/x' })).status, 400)
+    for (const path of ['/Documents/x', '\\\\server', '\\work']) {
+      assert.equal((await prefs({ sessionCwd: path })).status, 400)
+    }
   }
 } finally {
   for (const cleanup of dispose.reverse()) cleanup()
+  // Let activation callbacks settle before removing their throwaway state.
+  await new Promise((done) => setTimeout(done, 20))
+  await rm(testHome, { recursive: true, force: true })
 }
 console.log('prefs smoke: all cases passed')
