@@ -37,6 +37,8 @@ plugin_manager install_bundle dsh-plugin-feishu-im
 npm i -g dsh-plugin-feishu-im
 ```
 
+Requires DSH 0.2.0 or later (`engines.dsh: >=0.2.0-0`).
+
 Then open **Settings → Feishu IM**.
 
 ## Install as a service (no sudo)

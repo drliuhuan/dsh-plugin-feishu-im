@@ -37,6 +37,8 @@ plugin_manager install_bundle dsh-plugin-feishu-im
 npm i -g dsh-plugin-feishu-im
 ```
 
+需要 DSH 0.2.0 及以上（`engines.dsh: >=0.2.0-0`）。
+
 装好后进入 **设置 → 飞书 IM**。
 
 ## 做成服务（不需要 sudo）
